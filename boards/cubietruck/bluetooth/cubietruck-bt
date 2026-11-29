@@ -12,10 +12,12 @@
 #     after GATE_S and power up anyway (scanning/pairing does not work; paired devices may still reconnect, unverified);
 #  2. watch bit 13 through the power-up; re-bind if the hci_uart_bcm setup failed (no BD address; UART timing);
 #  3. if the power-up was not clean, keep watching and re-bind once the crystal is good and no BT device is
-#     connected (a re-bind drops connections).
+#     connected (a re-bind drops connections);
+#  4. after every power-up make sure hci0 is usable: systemd-rfkill restores a saved soft block on every bind (once
+#     a desktop applet or a user has blocked BT, the block survives reboots and re-binds) -> unblock and power on.
 # "cubietruck-bt rebind" re-binds on a good crystal right away, e.g. before pairing.
 # Background: README.md next to this script
-import fcntl, mmap, os, struct, subprocess, sys, threading, time
+import fcntl, glob, mmap, os, struct, subprocess, sys, threading, time
 
 DRV = "/sys/bus/serial/drivers/hci_uart_bcm"
 DEV = "serial0-0"
@@ -130,6 +132,29 @@ def wait_ready():
         time.sleep(0.5)
     return False
 
+def enable():
+    """clear an rfkill soft block on hci0 and power it on; re-checked once, because systemd-rfkill restores its saved
+    state asynchronously after the bind. True if hci0 ends up unblocked and powered."""
+    for _ in range(3):
+        for r in glob.glob("/sys/class/bluetooth/hci0/rfkill*"):
+            try:
+                with open(f"{r}/soft") as f:
+                    blocked = f.read().strip() == "1"
+                if blocked:
+                    with open(f"{r}/soft", "w") as f:
+                        f.write("0")
+                    log("hci0 was rfkill soft-blocked (saved state or applet): unblocked", warn=True)
+            except OSError as e:
+                log(f"rfkill {r}: {e}")
+        if "UP RUNNING" not in sh("hciconfig hci0"):
+            sh("btmgmt --index 0 power on")
+        time.sleep(2)
+        if "UP RUNNING" in sh("hciconfig hci0") and all(
+                open(f"{r}/soft").read().strip() == "0" for r in glob.glob("/sys/class/bluetooth/hci0/rfkill*")):
+            return True
+    log("hci0 could not be unblocked/powered on", warn=True)
+    return False
+
 def bring_up(gate_s):
     good = wait_crystal(gate_s)
     if good:
@@ -147,6 +172,7 @@ def bring_up(gate_s):
         if not wait_ready():
             log(f"hci0 still down after {TRIES} re-binds")
             return None
+    enable()
     if clean:
         log("hci0 up")
     else:

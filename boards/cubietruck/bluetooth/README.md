@@ -29,7 +29,7 @@ sudo install -m644 cubietruck-bt.service a20-losc-kick.service /etc/systemd/syst
 sudo systemctl daemon-reload
 sudo systemctl enable cubietruck-bt a20-losc-kick
 ```
-Needs python3, bluez (`hciconfig`, `bluetoothctl`) and access to `/dev/mem` (the services run as root).
+Needs python3, bluez (`hciconfig`, `bluetoothctl`, `btmgmt`) and access to `/dev/mem` (the services run as root).
 
 ## If Bluetooth cannot find or pair devices
 `journalctl -u cubietruck-bt -p warning` says whether the module was powered up without the crystal. Let the board
