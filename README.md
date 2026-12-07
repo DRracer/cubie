@@ -81,7 +81,7 @@ build from it (the series here was made for 6.18.56).
 | [#11466](https://github.com/armbian/build/pull/11466) | 2026-11-24 | 0004, 0016, 0017 | frontend: tiled offset, scaler filters, throughput limit |
 | [#11467](https://github.com/armbian/build/pull/11467) | 2026-12-07 | 0010-0013 | Cubietruck VGA and video on a second head |
 
-Next for Armbian: 0001/0002 as one patch, off by default (the overlay plane for the video player;
+Next for Armbian: 0001/0002 as one patch, off by default ([#11757](https://github.com/armbian/build/pull/11757), draft) (the overlay plane for the video player;
 the playback path depends on it), then 0028/0029 ported to Armbian's stock cedrus driver, and the
 VDPAU driver as a package in [armbian/external](https://github.com/armbian/external).
 
