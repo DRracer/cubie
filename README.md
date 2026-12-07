@@ -6,7 +6,8 @@ desktop: working GPU, VGA and dual head, a 2D engine, zero-copy hardware video p
 hardware H.264 and JPEG encoding and decoding.
 
 This is an umbrella repository: the patches live here until they are merged into Armbian or the
-mainline kernel. Everything was tested on a Cubietruck (A20, 2 GiB) and a Rikomagic MK802 (A10,
+mainline kernel; eight Armbian PRs are merged so far (see [Upstream status](#upstream-status)).
+Everything was tested on a Cubietruck (A20, 2 GiB) and a Rikomagic MK802 (A10,
 1 GiB) running Armbian Trixie with kernel 6.18.56; parts were first tested on a Cubieboard2 (A20,
 1 GiB). Other A10/A20 boards are untested; the kernel patches are written for the A10/A20 in
 general, the overlays and Bluetooth notes are board specific.
@@ -65,12 +66,31 @@ on Xorg for now ([`userspace/wayland/`](userspace/wayland/)).
 
 ## Upstream status
 
-Nothing has been sent yet. Series for the mainline kernel are prepared for the lima fixes, the
-v4l2-jpeg parser fix, the sun4i frontend/backend work (second pipeline, cursor, async flips,
-scaler), VGA (as an RFC) and the RTC crystal; see [`kernel/upstream/`](kernel/upstream/). The 2D
-engine driver needs an RFC first (new uAPI). The video engine work builds on Bootlin's unmerged
-cedrus rework, so upstreaming it needs coordination with its authors. 0001-0003 and 0037 are local
-only; 0040/0041 fix patches that only Armbian carries.
+**Armbian.** These patches are merged into Armbian's `sunxi-6.18` and `sunxi-7.3` kernels. A kernel
+built from current Armbian main already contains them: leave them out of the userpatches when you
+build from it (the series here was made for 6.18.56).
+
+| Armbian PR | Merged | Patches | What |
+|---|---|---|---|
+| [#11372](https://github.com/armbian/build/pull/11372) | 2026-11-17 | 0005 | Mali GPU on 2 GiB boards (MBUS DMA offset) |
+| [#11373](https://github.com/armbian/build/pull/11373) | 2026-11-20 | 0009 | MBUS DMA offset after a driver binds again |
+| [#11407](https://github.com/armbian/build/pull/11407) | 2026-11-18 | 0040, 0041 | A10 HDMI audio |
+| [#11409](https://github.com/armbian/build/pull/11409) | 2026-11-20 | 0039 | GPADC busy-wait: megous' equivalent fix from sunxi-7.3 was backported in place of 0039 (6.18 only) |
+| [#11464](https://github.com/armbian/build/pull/11464) | 2026-11-22 | 0042-0046 | lima: recover from GPU page faults |
+| [#11465](https://github.com/armbian/build/pull/11465) | 2026-11-22 | 0006-0008 | Cubietruck RTC from the 32k crystal |
+| [#11466](https://github.com/armbian/build/pull/11466) | 2026-11-24 | 0004, 0016, 0017 | frontend: tiled offset, scaler filters, throughput limit |
+| [#11467](https://github.com/armbian/build/pull/11467) | 2026-12-07 | 0010-0013 | Cubietruck VGA and video on a second head |
+
+Next for Armbian: 0001/0002 as one patch, off by default (the overlay plane for the video player;
+the playback path depends on it), then 0028/0029 ported to Armbian's stock cedrus driver, and the
+VDPAU driver as a package in [armbian/external](https://github.com/armbian/external).
+
+**Mainline.** Nothing has been sent yet. Series are prepared for the lima fixes, the v4l2-jpeg parser
+fix, the sun4i frontend/backend work (second pipeline, cursor, async flips, scaler), VGA (as an RFC),
+the RTC crystal and the GPADC hwmon interface; see [`kernel/upstream/`](kernel/upstream/). The 2D
+engine driver needs an RFC first (new uAPI). The video engine work builds on Bootlin's unmerged cedrus
+rework, so upstreaming it needs coordination with its authors. 0001-0003 and 0037 are local only;
+0040/0041 fix patches that only Armbian carries.
 
 ## Credits
 
