@@ -50,6 +50,7 @@ on Xorg for now ([`userspace/wayland/`](userspace/wayland/)).
 | [`boards/mk802/`](boards/mk802/) | MK802 (A10) notes |
 | [`userspace/vdpau-sun4i/`](userspace/vdpau-sun4i/) | VDPAU driver `libvdpau_sun4i-drm` for zero-copy H.264 playback, with test scripts |
 | [`userspace/xserver-g2d/`](userspace/xserver-g2d/) | patch for Debian Trixie's X server: glamor copies on the 2D engine |
+| [`userspace/mesa/`](userspace/mesa/) | two Mesa Lima fixes: fixed-function lighting rendered lit objects black; a per-draw BO list scan |
 | [`userspace/sun4iximagesink/`](userspace/sun4iximagesink/) | GStreamer video sink: zero-copy playback on an overlay plane under X |
 | [`userspace/gstreamer/`](userspace/gstreamer/) | two small GStreamer format-mapping patches |
 | [`userspace/wayland/`](userspace/wayland/) | experimental Weston and waylandsink patches |

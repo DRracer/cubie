@@ -1,0 +1,56 @@
+From 8c079ac7a02ca172d6fbef335d7687df12045ff3 Mon Sep 17 00:00:00 2001
+From: "D.R.racer" <drracer@seznam.cz>
+Date: Thu, 17 Dec 2026 14:44:15 +0100
+Subject: [PATCH 1/2] lima: lower vertex shader outputs to temporaries
+
+gpir turns every store_output into an independent store_varying node,
+with no ordering between stores to the same output. A vertex shader that
+writes an output more than once therefore ends up with an arbitrary
+store, in practice the first one.
+
+Mesa's fixed-function vertex program does exactly that: it writes
+VARYING_SLOT_COL0 first with the clamped scene colour and later with the
+lit colour. With fixed-function lighting every lit object on Lima came
+out as the ambient term only, i.e. almost black, while llvmpipe rendered
+the same program correctly. GLSL shaders are not affected, because the
+GLSL linker already lowers outputs to temporaries.
+
+Lower the vertex shader outputs to temporaries before nir_lower_io, so
+that each output is stored exactly once, at the end of the shader.
+nir_lower_var_copies removes the copy_deref that the pass leaves behind
+and gpir cannot handle.
+
+Tested on an A20 (Mali-400 MP2) with a GLX reproducer (gluSphere, one
+positional light): every variant (normalize, specular, shininess 0,
+GL_COLOR_MATERIAL, directional light) matches llvmpipe within 1 LSB.
+No measurable cost in a fixed-function CAD viewer (11.4 vs 11.2 fps).
+
+Assisted-by: Claude:claude-opus-5-5
+---
+ src/gallium/drivers/lima/lima_program.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/src/gallium/drivers/lima/lima_program.c b/src/gallium/drivers/lima/lima_program.c
+index 5f623b2..855492a 100644
+--- a/src/gallium/drivers/lima/lima_program.c
++++ b/src/gallium/drivers/lima/lima_program.c
+@@ -116,6 +116,16 @@ lima_program_optimize_vs_nir(struct nir_shader *s)
+ {
+    bool progress;
+ 
++   /* gpir emits every store_output as an independent store_varying node with no
++    * ordering between stores to the same slot, so a shader writing an output more
++    * than once (e.g. the fixed-function vertex program: COL0 = scene colour, later
++    * COL0 = lit colour) ends up with an arbitrary one - in practice the first.
++    * Lower outputs to temporaries so each output is stored exactly once, at the end.
++    */
++   NIR_PASS_V(s, nir_lower_io_to_temporaries, nir_shader_get_entrypoint(s),
++              true, false);
++   NIR_PASS_V(s, nir_lower_global_vars_to_local);
++   NIR_PASS_V(s, nir_lower_var_copies);
+    NIR_PASS_V(s, nir_lower_viewport_transform);
+    NIR_PASS_V(s, nir_lower_point_size, 1.0f, 100.0f);
+    NIR_PASS_V(s, nir_lower_io,
+-- 
+2.55.0
+

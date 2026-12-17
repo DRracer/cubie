@@ -1,0 +1,100 @@
+From 3fb6f54a39012c8ddf85141519d98073bb488af7 Mon Sep 17 00:00:00 2001
+From: "D.R.racer" <drracer@seznam.cz>
+Date: Thu, 17 Dec 2026 14:44:15 +0100
+Subject: [PATCH 2/2] lima: index the BOs of a job by handle
+
+lima_job_add_bo() and lima_job_has_bo() scanned the whole BO list of the
+job for every BO of every draw, which is O(draws x BOs) per frame. With
+many draws from client-side vertex arrays, where every draw uploads its
+vertices into new BOs, that scan dominated the draw path: stack samples
+of a fixed-function CAD viewer showed 11 of 25 samples in
+lima_job_add_bo().
+
+Keep a hash table from BO handle to its position in gem_bos for each
+pipe. The table is allocated with the job and freed with it, like the
+BO lists.
+
+On an A20 (Mali-400 MP2) this raised a scene with many such draws from
+3.7 to 5.4 fps (+47 %); smaller scenes are unchanged.
+
+Assisted-by: Claude:claude-opus-5-5
+---
+ src/gallium/drivers/lima/lima_job.c | 27 +++++++++++++++------------
+ src/gallium/drivers/lima/lima_job.h |  3 +++
+ 2 files changed, 18 insertions(+), 12 deletions(-)
+
+diff --git a/src/gallium/drivers/lima/lima_job.c b/src/gallium/drivers/lima/lima_job.c
+index 78743bc..10470c7 100644
+--- a/src/gallium/drivers/lima/lima_job.c
++++ b/src/gallium/drivers/lima/lima_job.c
+@@ -121,6 +121,7 @@ lima_job_create(struct lima_context *ctx,
+    for (int i = 0; i < 2; i++) {
+       util_dynarray_init(s->gem_bos + i, s);
+       util_dynarray_init(s->bos + i, s);
++      s->bo_index[i] = _mesa_hash_table_u64_create(s);
+    }
+ 
+    util_dynarray_init(&s->vs_cmd_array, s);
+@@ -207,17 +208,20 @@ lima_job_get(struct lima_context *ctx)
+ bool lima_job_add_bo(struct lima_job *job, int pipe,
+                      struct lima_bo *bo, uint32_t flags)
+ {
+-   util_dynarray_foreach(job->gem_bos + pipe, struct drm_lima_gem_submit_bo, gem_bo) {
+-      if (bo->handle == gem_bo->handle) {
+-         gem_bo->flags |= flags;
+-         return true;
+-      }
++   uintptr_t idx = (uintptr_t)_mesa_hash_table_u64_search(job->bo_index[pipe], bo->handle);
++   if (idx) {
++      struct drm_lima_gem_submit_bo *gem_bo =
++         util_dynarray_element(job->gem_bos + pipe, struct drm_lima_gem_submit_bo, idx - 1);
++      gem_bo->flags |= flags;
++      return true;
+    }
+ 
+    struct drm_lima_gem_submit_bo *job_bo =
+       util_dynarray_grow(job->gem_bos + pipe, struct drm_lima_gem_submit_bo, 1);
+    job_bo->handle = bo->handle;
+    job_bo->flags = flags;
++   _mesa_hash_table_u64_insert(job->bo_index[pipe], bo->handle,
++      (void *)(uintptr_t)util_dynarray_num_elements(job->gem_bos + pipe, struct drm_lima_gem_submit_bo));
+ 
+    struct lima_bo **jbo = util_dynarray_grow(job->bos + pipe, struct lima_bo *, 1);
+    *jbo = bo;
+@@ -277,13 +281,12 @@ static bool
+ lima_job_has_bo(struct lima_job *job, struct lima_bo *bo, bool all)
+ {
+    for (int i = 0; i < 2; i++) {
+-      util_dynarray_foreach(job->gem_bos + i, struct drm_lima_gem_submit_bo, gem_bo) {
+-         if (bo->handle == gem_bo->handle) {
+-            if (all || gem_bo->flags & LIMA_SUBMIT_BO_WRITE)
+-               return true;
+-            else
+-               break;
+-         }
++      uintptr_t idx = (uintptr_t)_mesa_hash_table_u64_search(job->bo_index[i], bo->handle);
++      if (idx) {
++         struct drm_lima_gem_submit_bo *gem_bo =
++            util_dynarray_element(job->gem_bos + i, struct drm_lima_gem_submit_bo, idx - 1);
++         if (all || gem_bo->flags & LIMA_SUBMIT_BO_WRITE)
++            return true;
+       }
+    }
+ 
+diff --git a/src/gallium/drivers/lima/lima_job.h b/src/gallium/drivers/lima/lima_job.h
+index 0eb05a5..c639e4d 100644
+--- a/src/gallium/drivers/lima/lima_job.h
++++ b/src/gallium/drivers/lima/lima_job.h
+@@ -65,6 +65,9 @@ struct lima_job {
+ 
+    struct util_dynarray gem_bos[2];
+    struct util_dynarray bos[2];
++   /* bo handle -> index + 1 into gem_bos[pipe]; lima_job_add_bo used to scan
++    * gem_bos linearly for every bo of every draw (O(draws x bos) per frame). */
++   struct hash_table_u64 *bo_index[2];
+ 
+    struct lima_job_key key;
+ 
+-- 
+2.55.0
+
