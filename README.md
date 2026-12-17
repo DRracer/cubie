@@ -26,7 +26,7 @@ general, the overlays and Bluetooth notes are board specific.
 | Async page flips | no | fullscreen GL without vsync flips instead of copying (1080p: 29 -> 108 FPS; the DRAM clock also differed between the runs, see the Cubietruck guide) | 0015 |
 | 2D engine (G2D, "mixer processor") | no driver | driver `sun4i-mp`; the patched X server copies with it (scrolling ~4x faster) | 0018-0022, 0038 + [`userspace/xserver-g2d/`](userspace/xserver-g2d/) |
 | Video overlay scaling | aliasing; >2x vertical downscale corrupts the screen | filtered; skips lines or refuses cleanly beyond the frontend's throughput | 0004, 0016, 0017 |
-| H.264 / MPEG-2 hardware decode (cedrus) | half clock after boot; B-frames wrong on ARM32 (cache alias); no X player path | bit-exact on real content, VE at 192 MHz; zero-copy playback in mpv/MPlayer via VDPAU (or GStreamer via `sun4iximagesink`) on an overlay plane | 0023-0030, 0001, 0002 + [`userspace/vdpau-sun4i/`](userspace/vdpau-sun4i/) (**security:** 0001/0002 let any X client draw over the whole screen, lock screen included; see the [patch index](kernel/sunxi-6.18/README.md)) |
+| H.264 / MPEG-2 hardware decode (cedrus) | half clock after boot; B-frames wrong on ARM32 (cache alias); no X player path | bit-exact on real content, VE at 192 MHz; zero-copy playback in mpv/MPlayer via VDPAU (or GStreamer via `sun4iximagesink`) on an overlay plane | 0023-0030, 0001, 0002 + [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) (**security:** 0001/0002 let any X client draw over the whole screen, lock screen included; see the [patch index](kernel/sunxi-6.18/README.md)) |
 | H.264 hardware encode | no encoder | V4L2 M2M encoder up to 1920x1088, CBR rate control (FFmpeg `h264_v4l2m2m`), per-MB motion vectors, encode and decode at once; A10 output bit-identical to the A20 | 0023, 0024, 0031, 0032 |
 | (M)JPEG hardware decode / encode | no | stateful decoder `cedrus-jpeg` (e.g. UVC webcam MJPEG, up to 4096x4096) and encoder `cedrus-jpeg-enc` | 0033-0036 + [`userspace/gstreamer/`](userspace/gstreamer/) |
 | Cubietruck Bluetooth (AP6210) | setup fails on about half the boots; cannot scan or pair | works (crystal-gated power-up) | 0006-0008 + [`boards/cubietruck/bluetooth/`](boards/cubietruck/bluetooth/) |
@@ -48,10 +48,10 @@ on Xorg for now ([`userspace/wayland/`](userspace/wayland/)).
 | [`overlays/`](overlays/) | device-tree overlays (CMA pools, Cubietruck Bluetooth, A20 1008 MHz) |
 | [`boards/cubietruck/`](boards/cubietruck/) | Cubietruck guide (measurements, limits, verification, Bluetooth, DRAM, tips, troubleshooting) and the Bluetooth service |
 | [`boards/mk802/`](boards/mk802/) | MK802 (A10) notes |
-| [`userspace/vdpau-sun4i/`](userspace/vdpau-sun4i/) | VDPAU driver `libvdpau_sun4i-drm` for zero-copy H.264 playback, with test scripts |
+| [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) (own repository) | VDPAU driver `libvdpau_sun4i-drm` for zero-copy H.264 playback, with test scripts and Debian packages |
 | [`userspace/xserver-g2d/`](userspace/xserver-g2d/) | patch for Debian Trixie's X server: glamor copies on the 2D engine |
 | [`userspace/mesa/`](userspace/mesa/) | two Mesa Lima fixes: fixed-function lighting rendered lit objects black; a per-draw BO list scan |
-| [`userspace/sun4iximagesink/`](userspace/sun4iximagesink/) | GStreamer video sink: zero-copy playback on an overlay plane under X |
+| [sun4iximagesink](https://github.com/DRracer/sun4iximagesink) (own repository) | GStreamer video sink: zero-copy playback on an overlay plane under X, with Debian packages |
 | [`userspace/gstreamer/`](userspace/gstreamer/) | two small GStreamer format-mapping patches |
 | [`userspace/wayland/`](userspace/wayland/) | experimental Weston and waylandsink patches |
 | [`tools/check-public.sh`](tools/check-public.sh) | consistency check of the patch headers |
@@ -63,7 +63,7 @@ on Xorg for now ([`userspace/wayland/`](userspace/wayland/)).
 2. Install it and the overlays, then follow the board guide:
    [Cubietruck](boards/cubietruck/README.md), [MK802](boards/mk802/README.md).
 3. For the desktop: the patched X server ([`userspace/xserver-g2d/`](userspace/xserver-g2d/)) and
-   the VDPAU driver ([`userspace/vdpau-sun4i/`](userspace/vdpau-sun4i/)).
+   the VDPAU driver ([vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i)).
 
 ## Upstream status
 

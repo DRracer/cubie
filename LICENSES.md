@@ -18,12 +18,12 @@ the copyright line is in each file or below) and CC-BY-4.0.
   (the notice is in the new file `glamor/glamor_g2d.c`).
 - **GStreamer patches** (`userspace/gstreamer/`, `userspace/wayland/gst-wayland/`):
   LGPL-2.1-or-later, the licence of the GStreamer files they change.
-- **GStreamer video sink** (`userspace/sun4iximagesink/`): LGPL-2.1-or-later, like GStreamer
+- **GStreamer video sink** ([sun4iximagesink](https://github.com/DRracer/sun4iximagesink), its own repository since 2026-12-15): LGPL-2.1-or-later, like GStreamer
   plugins in general (Copyright (C) 2026 D.R.racer; text in its `COPYING`).
 - **Weston patches** (`userspace/wayland/weston/`): MIT, the licence of Weston.
 - **Bluetooth scripts** (`boards/cubietruck/bluetooth/`): MIT (Expat) licence, the same text as
   the VDPAU driver below (Copyright (c) 2026 D.R.racer).
-- **VDPAU driver** (`userspace/vdpau-sun4i/`): MIT (Expat) licence, as most VDPAU and Mesa drivers:
+- **VDPAU driver** ([vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i), its own repository since 2026-12-15): MIT (Expat) licence, as most VDPAU and Mesa drivers:
 
   > Copyright (c) 2026 D.R.racer
   >
@@ -46,7 +46,7 @@ the copyright line is in each file or below) and CC-BY-4.0.
   It is an independent implementation for the mainline interfaces (V4L2 requests, DRM planes).
   Its file layout and some type names follow libvdpau-sunxi by Jens Kuske (LGPL-2.1-or-later),
   the driver for the vendor 3.4 kernel; the lines both have in common are VDPAU API names and
-  boilerplate. The same text is in `userspace/vdpau-sun4i/LICENSE`.
+  boilerplate. The same text is in the `LICENSE` of the vdpau-sun4i repository.
 - **Device-tree overlays** (`overlays/*.dts`): GPL-2.0-or-later OR MIT, like most Allwinner
   device trees in the kernel.
 - **U-Boot patch** (`armbian/userpatches/u-boot/`): GPL-2.0-or-later, the licence of U-Boot.

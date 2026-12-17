@@ -15,7 +15,7 @@ and the Bluetooth notes are Cubietruck specific.
 - Kernel patch index ("needed for", upstream state):
   [`../../kernel/sunxi-6.18/README.md`](../../kernel/sunxi-6.18/README.md)
 - Patched X server (2D engine): [`../../userspace/xserver-g2d/`](../../userspace/xserver-g2d/)
-- VDPAU driver (video playback): [`../../userspace/vdpau-sun4i/`](../../userspace/vdpau-sun4i/)
+- VDPAU driver (video playback): [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i)
 - Bluetooth service and scripts: [`bluetooth/`](bluetooth/)
 - Device-tree overlays: [`../../overlays/`](../../overlays/)
 
@@ -85,7 +85,7 @@ Most numbers were measured with an earlier state of the series (0001-0029).
 - **Async flips are refused while a video plane is on screen** (X falls back to copying).
 - **Video playback:** the video plane is always on top (no colour key yet: menus over the video
   are hidden), and mpv's on-screen controller costs CPU while visible; see
-  `../../userspace/vdpau-sun4i/README.md`.
+  the [vdpau-sun4i README](https://github.com/DRracer/vdpau-sun4i#readme).
 - **Hardware H.264 decoding:** on synthetic test clips, a few chroma values at the bottom edge
   can differ by 1-2 from software decoding (seen on cedrus with any player); real content was
   bit-exact.
@@ -126,7 +126,7 @@ retunes the PLL the two share. What matters is the clock while decoding: play a 
 `VE version` line at all (it can also appear only after the first decode), an old cedrus module
 may be loaded (see the pitfall above): `modinfo -n sunxi-cedrus` must point into
 `kernel/drivers/staging/media/sunxi/cedrus/`, not `updates/`. For a full decoder check, run
-`../../userspace/vdpau-sun4i/vdpau-test.sh` on a few H.264 clips.
+[`vdpau-test.sh`](https://github.com/DRracer/vdpau-sun4i/blob/main/vdpau-test.sh) on a few H.264 clips.
 
 ## Hardware H.264 encoding
 

@@ -16,7 +16,7 @@ Building the kernel: [`../../armbian/README.md`](../../armbian/README.md) (A10 c
 | GPU stability | a GPU page fault that hung the desktop (`gpmmu page fault at 0x45c9000`) is fixed: with many heap grows per frame it hit 5 of 20 test runs before, 0 of 40 after | 0042-0046 |
 | Hardware cursor | works | 0014 |
 | 2D engine (G2D) in X | works; on a single 1080p head faster than the dual-head Cubietruck (1080p copy ~180 Mpixels/s) | 0018-0022, 0038 + `../../userspace/xserver-g2d/` |
-| H.264 hardware decode, zero-copy playback (VDPAU) | works, bit-exact on Big Buck Bunny 1080p | 0001, 0002, 0023-0029 + `../../userspace/vdpau-sun4i/` |
+| H.264 hardware decode, zero-copy playback (VDPAU) | works, bit-exact on Big Buck Bunny 1080p | 0001, 0002, 0023-0029 + [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) |
 | H.264 hardware encode | works; every encoded stream is bit-identical to the A20's (the A10 VE reports the same version, 0x1623) | 0023-0032 |
 | JPEG hardware decode/encode | works; 4096x4096 pictures need a bigger memory pool than the 160 MiB below | 0033-0036 |
 | HDMI audio | works | 0040 (the A10 resets the audio registers to other values than the A20), 0041 (DMA channel leak per mode set) |
@@ -63,7 +63,7 @@ reading is plausible; the bare chip is too hot to touch). The trip points are 85
 
 Programs built for the A20 with `-mcpu=cortex-a7 -mfpu=neon-vfpv4` do not run on the A10; rebuild
 them for the A8. Debian's own packages and builds with Debian's default flags run on both. The VDPAU
-driver: `make CPUFLAGS="-mcpu=cortex-a8 -mfpu=neon"` (see `../../userspace/vdpau-sun4i/README.md`).
+driver: `make CPUFLAGS="-mcpu=cortex-a8 -mfpu=neon"` (see the [vdpau-sun4i README](https://github.com/DRracer/vdpau-sun4i#readme)).
 
 ## Wayland
 
