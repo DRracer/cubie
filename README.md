@@ -6,7 +6,7 @@ desktop: working GPU, VGA and dual head, a 2D engine, zero-copy hardware video p
 hardware H.264 and JPEG encoding and decoding.
 
 This is an umbrella repository: the patches live here until they are merged into Armbian or the
-mainline kernel; eight Armbian PRs are merged so far (see [Upstream status](#upstream-status)).
+mainline kernel; 17 Armbian PRs are merged so far (2026-12-18) (see [Upstream status](#upstream-status)).
 Everything was tested on a Cubietruck (A20, 2 GiB) and a Rikomagic MK802 (A10,
 1 GiB) running Armbian Trixie with kernel 6.18.56; parts were first tested on a Cubieboard2 (A20,
 1 GiB). Other A10/A20 boards are untested; the kernel patches are written for the A10/A20 in
@@ -81,10 +81,23 @@ build from it (the series here was made for 6.18.56).
 | [#11465](https://github.com/armbian/build/pull/11465) | 2026-11-22 | 0006-0008 | Cubietruck RTC from the 32k crystal |
 | [#11466](https://github.com/armbian/build/pull/11466) | 2026-11-24 | 0004, 0016, 0017 | frontend: tiled offset, scaler filters, throughput limit |
 | [#11467](https://github.com/armbian/build/pull/11467) | 2026-12-07 | 0010-0013 | Cubietruck VGA and video on a second head |
+| [#11757](https://github.com/armbian/build/pull/11757) | 2026-12-14 | 0001, 0002 | overlay plane for a video player under X (one patch, off by default) |
+| [#11851](https://github.com/armbian/build/pull/11851) | 2026-12-14 | 0034 | v4l2-jpeg header parser |
+| [#11864](https://github.com/armbian/build/pull/11864) | 2026-12-14 | - | Armbian's own cedrus JPEG decoder (sunxi-7.3): 4:2:0 only on the A10/A20 |
+| [#11891](https://github.com/armbian/build/pull/11891) | 2026-12-15 | 0028 | VE clock rate at every power-up, for the stock cedrus driver |
+| [#11903](https://github.com/armbian/build/pull/11903) | 2026-12-15 | - | `SERIAL_8250_16550A_VARIANTS`: Cubietruck Bluetooth UART |
+| [#11890](https://github.com/armbian/build/pull/11890) | 2026-12-18 | 0014 | hardware cursor (sunxi-7.3 only) |
+| [#11902](https://github.com/armbian/build/pull/11902) | 2026-12-18 | 0047 | GPADC: unregister the thermal zone with the IIO device |
+| [#11936](https://github.com/armbian/build/pull/11936) | 2026-12-18 | 0025 | VE 256 MB window, for the stock cedrus driver |
+| [#11951](https://github.com/armbian/build/pull/11951) | 2026-12-18 | 0025 | VE 256 MB window: also the internal VE buffers |
 
-Next for Armbian: 0001/0002 as one patch, off by default ([#11757](https://github.com/armbian/build/pull/11757), draft) (the overlay plane for the video player;
-the playback path depends on it), then 0028/0029 ported to Armbian's stock cedrus driver, and the
-VDPAU driver as a package in [armbian/external](https://github.com/armbian/external).
+Next for Armbian: async page flips (0015) for sunxi-7.3; [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i)
+and [sun4iximagesink](https://github.com/DRracer/sun4iximagesink) as packages in
+[armbian/external](https://github.com/armbian/external); the Mesa Lima fixes after armbian/external
+builds Mesa for armhf ([armbian/external#306](https://github.com/armbian/external/pull/306)); the
+A10/A20 H.264 encoder with the per-MB export (0031, 0032) on top of Armbian's encoder; the 2D engine
+(0018-0022, 0038) after an RFC. Not needed any more: 0029 (fixed upstream in 6.18.66 and 7.3) and
+0035 on sunxi-7.3 (Armbian has its own JPEG decoder there).
 
 **Mainline.** Nothing has been sent yet. Series are prepared for the lima fixes, the v4l2-jpeg parser
 fix, the sun4i frontend/backend work (second pipeline, cursor, async flips, scaler), VGA (as an RFC),

@@ -11,8 +11,8 @@ out-of-tree module (4 unload/load cycles), 0048 is build-tested only, the A20 is
 
 | # | Patch | Needed for | Upstream |
 |---|---|---|---|
-| 0001 | drm: let an authenticated non-master show a driver-designated overlay plane | VDPAU player path ([vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i)): an authenticated X client may use the overlay planes. **Security:** any program that may talk to your X server can then put an image over the whole screen (lock screen included); leave 0001/0002 out on multi-user machines | Armbian PR [#11757](https://github.com/armbian/build/pull/11757) (draft; merged into one patch, off by default) |
-| 0002 | drm/sun4i: offer overlay layers 1 and 3 to non-master clients (parameter `client_planes`, default 0xa; 0 turns it off) | same as 0001 | Armbian PR [#11757](https://github.com/armbian/build/pull/11757) (draft; merged into one patch, off by default) |
+| 0001 | drm: let an authenticated non-master show a driver-designated overlay plane | VDPAU player path ([vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i)): an authenticated X client may use the overlay planes. **Security:** any program that may talk to your X server can then put an image over the whole screen (lock screen included); leave 0001/0002 out on multi-user machines | in Armbian ([#11757](https://github.com/armbian/build/pull/11757), as one patch, off by default) |
+| 0002 | drm/sun4i: offer overlay layers 1 and 3 to non-master clients (parameter `client_planes`, default 0xa; 0 turns it off) | same as 0001 | in Armbian ([#11757](https://github.com/armbian/build/pull/11757), as one patch, off by default) |
 | 0003 | ARM: select the ARMv7 code generation target (Cortex-A7 / Cortex-A8) | **optional** speed-up, a Kconfig choice: `ARMV7_TUNE_CORTEX_A7` builds an A20-only kernel (never boot it on an A10/A13), `ARMV7_TUNE_CORTEX_A8` the A10 one; the default keeps the generic flags | local only |
 | 0004 | drm/sun4i: frontend: honour the source offset of tiled semi-planar buffers | video window partly off-screen | [prepared](../upstream/drm-sun4i-fe-scaler/v1/); in Armbian ([#11466](https://github.com/armbian/build/pull/11466)) |
 | 0005 | soc: sunxi: mbus: add the A10/A20 Mali GPU | **GPU on 2 GiB boards** (black screen, `gpmmu page fault` without it) | being prepared (waits for a hardware check); in Armbian ([#11372](https://github.com/armbian/build/pull/11372)) |
@@ -24,7 +24,7 @@ out-of-tree module (4 unload/load cycles), 0048 is build-tested only, the A20 is
 | 0011 | drm/sun4i: tv: add VGA output for A10/A20 | VGA | same; in Armbian ([#11467](https://github.com/armbian/build/pull/11467)) |
 | 0012 | ARM: dts: sun7i: add the TV encoders and the Cubietruck VGA output | VGA | same; in Armbian ([#11467](https://github.com/armbian/build/pull/11467)) |
 | 0013 | drm/sun4i: backend: route the frontend of a second pipeline | video on the second head (dual head) | [prepared](../upstream/drm-sun4i-fe-second-pipeline/v1/); in Armbian ([#11467](https://github.com/armbian/build/pull/11467)) |
-| 0014 | drm/sun4i: backend: expose the hardware cursor as a cursor plane | hardware cursor | [prepared](../upstream/drm-sun4i-cursor/v1/) |
+| 0014 | drm/sun4i: backend: expose the hardware cursor as a cursor plane | hardware cursor | [prepared](../upstream/drm-sun4i-cursor/v1/); in Armbian sunxi-7.3 only ([#11890](https://github.com/armbian/build/pull/11890)) |
 | 0015 | drm/sun4i: backend: support async page flips (needs 0014) | fast fullscreen GL without vsync | [prepared](../upstream/drm-sun4i-async-flip/v1/) |
 | 0016 | drm/sun4i: frontend: select the scaler filter by scaling ratio | alias-free video downscaling | [prepared](../upstream/drm-sun4i-fe-scaler/v1/); in Armbian ([#11466](https://github.com/armbian/build/pull/11466)) |
 | 0017 | drm/sun4i: frontend: skip input lines to stay within its throughput | video downscaled more than ~2x; refuses planes the frontend cannot fetch instead of corrupting the screen | same; in Armbian ([#11466](https://github.com/armbian/build/pull/11466)) |
@@ -35,17 +35,17 @@ out-of-tree module (4 unload/load cycles), 0048 is build-tested only, the A20 is
 | 0022 | ARM: dts: sun7i: add the mixer processor | same, A20 | same |
 | 0023 | media: cedrus: rework the driver into platform, proc, context and engine | **hardware video decoding** (with 0025-0030) and all encoders | contains Bootlin's work, see below |
 | 0024 | media: cedrus: add H.264 encoding for the V3s and the A10/A20 | H.264 hardware **encoding** (V4L2 M2M, e.g. FFmpeg `h264_v4l2m2m`) | same |
-| 0025 | media: cedrus: A10/A20: refuse buffers outside the VE's 256 MB window | safety: the video engine only reaches the first 256 MB of DRAM; also refuses to bind without the MBUS DMA offset | later |
+| 0025 | media: cedrus: A10/A20: refuse buffers outside the VE's 256 MB window | safety: the video engine only reaches the first 256 MB of DRAM; also refuses to bind without the MBUS DMA offset | later; in Armbian, rewritten for the stock cedrus driver ([#11936](https://github.com/armbian/build/pull/11936), [#11951](https://github.com/armbian/build/pull/11951)) |
 | 0026 | media: cedrus: decoder: honour cache hints on CAPTURE, optional `dec_cached_capture` | faster CPU read-back of decoded pictures (e.g. GStreamer de-tiling); off by default | later |
 | 0027 | media: cedrus: print the VE version once at first power-up | the install check in the board guides | later |
-| 0028 | media: cedrus: request the module clock rate at every power-up | **decoding speed**: without it the VE runs at 96 instead of 192 MHz after boot (1080p H.264 22 instead of 41 fps) | Armbian PR in preparation (port to the stock cedrus driver); mainline later |
-| 0029 | media: cedrus: keep a kernel mapping of VE buffers on ARM32 | **correct H.264 decoding**: without it B-frames decode with displaced blocks (cache-alias bug) | Armbian PR in preparation (port to the stock cedrus driver); mainline later; the proper fix belongs in arch/arm or dma-direct |
+| 0028 | media: cedrus: request the module clock rate at every power-up | **decoding speed**: without it the VE runs at 96 instead of 192 MHz after boot (1080p H.264 22 instead of 41 fps) | in Armbian, ported to the stock cedrus driver ([#11891](https://github.com/armbian/build/pull/11891)); mainline later |
+| 0029 | media: cedrus: keep a kernel mapping of VE buffers on ARM32 | **correct H.264 decoding**: without it B-frames decode with displaced blocks (cache-alias bug) | not needed from Linux 6.18.66 and in 7.3: the upstream dma-direct fix 5e3bc6b44c88 removes the bug |
 | 0030 | media: cedrus: free the controls after releasing the M2M context | use-after-free when a file is closed with requests in flight | later |
 | 0031 | media: cedrus: h264 encoder: number the buffers of both queues | `v4l2_buffer.sequence` on the encoder (v4l2-compliance, lost-frame detection) | later |
 | 0032 | media: cedrus: h264 encoder: export per-MB information as a control | motion vectors / MB modes of P-frames for motion detection (`uapi/cedrus-enc.h`) | later |
 | 0033 | media: cedrus: separate the data direction from the stateful API | the JPEG decoder (0035) | later |
-| 0034 | media: v4l2-jpeg: fix the end of DHT parsing and bound jpeg_skip() | JPEG header parsing (0035, also other JPEG drivers) | [prepared](../upstream/v4l2-jpeg/v1/) as 3 patches |
-| 0035 | media: cedrus: add a stateful JPEG decoder for the A10/A20 VE | hardware (M)JPEG decoding, node `cedrus-jpeg` (e.g. UVC webcams) | later |
+| 0034 | media: v4l2-jpeg: fix the end of DHT parsing and bound jpeg_skip() | JPEG header parsing (0035, also other JPEG drivers) | [prepared](../upstream/v4l2-jpeg/v1/) as 3 patches; in Armbian ([#11851](https://github.com/armbian/build/pull/11851)) |
+| 0035 | media: cedrus: add a stateful JPEG decoder for the A10/A20 VE | hardware (M)JPEG decoding, node `cedrus-jpeg` (e.g. UVC webcams) | later; Armbian sunxi-7.3 has its own cedrus JPEG decoder, 4:2:0 only on the A10/A20 ([#11864](https://github.com/armbian/build/pull/11864)) |
 | 0036 | media: cedrus: add a JPEG encoder for the A10/A20 VE | hardware JPEG encoding, node `cedrus-jpeg-enc` | later |
 | 0037 | ARM: dts: sun4i: mk802: add the AXP209 PMIC, WiFi power on PH3, drop the codec | MK802: CPU voltage scaling, WiFi of the RTL8188EUS revision | local only (board revision) |
 | 0038 | ARM: dts: sun4i: add the mixer processor | 2D engine on the A10 | later, with 0021 |
@@ -57,7 +57,7 @@ out-of-tree module (4 unload/load cycles), 0048 is build-tested only, the A20 is
 | 0044 | drm/lima: let a faulted core finish its bus transactions before the reset | GPU stays wedged after a page fault (frozen desktop until a reboot) | same; in Armbian ([#11464](https://github.com/armbian/build/pull/11464)) |
 | 0045 | drm/lima: cancel a pending heap recovery in the timeout handler | race found by review, not seen on hardware | same; in Armbian ([#11464](https://github.com/armbian/build/pull/11464)) |
 | 0046 | drm/lima: flush the L2 cache and TLB after growing the heap | **the rare GPU page fault** (`gpmmu page fault at 0x...`, Mali hang): root-caused on the A10, very likely the same on the A20 | same; in Armbian ([#11464](https://github.com/armbian/build/pull/11464)) |
-| 0047 | iio: adc: sun4i-gpadc: unregister the thermal zone with the IIO device | oops when the GPADC module is removed and loaded again | [prepared](../upstream/gpadc-hwmon/v1/) |
+| 0047 | iio: adc: sun4i-gpadc: unregister the thermal zone with the IIO device | oops when the GPADC module is removed and loaded again | [prepared](../upstream/gpadc-hwmon/v1/); in Armbian ([#11902](https://github.com/armbian/build/pull/11902)) |
 | 0048 | thermal: hwmon: make devm_thermal_add_hwmon_sysfs() available outside the core | 0049 | same |
 | 0049 | iio: adc: sun4i-gpadc: add a hwmon interface for the thermal zone | SoC temperature in `sensors`/htop (hwmon chip `cpu_thermal`) | same |
 
