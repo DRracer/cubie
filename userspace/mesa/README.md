@@ -3,6 +3,11 @@
 Two patches for Mesa's Lima driver (the Mali-400/450 GPU in the A10/A20 and many other SoCs), against
 Debian Trixie's Mesa 25.0.7. Both bugs are still in Mesa main as of December 2026.
 
+Armbian builds Mesa for armhf in [armbian/external](https://github.com/armbian/external) since
+[#306](https://github.com/armbian/external/pull/306) (2026-12-20); these two fixes are not in that package
+yet. That Mesa also has an llvmpipe crash on armhf ([#322](https://github.com/armbian/external/issues/322),
+fix in [#323](https://github.com/armbian/external/pull/323)).
+
 ## 0001: fixed-function lighting renders lit objects black
 
 With legacy desktop OpenGL lighting (`glEnable(GL_LIGHTING)`, no shaders), every lit object on Lima comes out

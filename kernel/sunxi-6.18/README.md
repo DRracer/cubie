@@ -25,7 +25,7 @@ out-of-tree module (4 unload/load cycles), 0048 is build-tested only, the A20 is
 | 0012 | ARM: dts: sun7i: add the TV encoders and the Cubietruck VGA output | VGA | same; in Armbian ([#11467](https://github.com/armbian/build/pull/11467)) |
 | 0013 | drm/sun4i: backend: route the frontend of a second pipeline | video on the second head (dual head) | [prepared](../upstream/drm-sun4i-fe-second-pipeline/v1/); in Armbian ([#11467](https://github.com/armbian/build/pull/11467)) |
 | 0014 | drm/sun4i: backend: expose the hardware cursor as a cursor plane | hardware cursor | [prepared](../upstream/drm-sun4i-cursor/v1/); in Armbian sunxi-7.3 only ([#11890](https://github.com/armbian/build/pull/11890)) |
-| 0015 | drm/sun4i: backend: support async page flips (needs 0014) | fast fullscreen GL without vsync | [prepared](../upstream/drm-sun4i-async-flip/v1/) |
+| 0015 | drm/sun4i: backend: support async page flips (needs 0014) | fast fullscreen GL without vsync | [prepared](../upstream/drm-sun4i-async-flip/v1/); in Armbian sunxi-7.3 only ([#11972](https://github.com/armbian/build/pull/11972)) |
 | 0016 | drm/sun4i: frontend: select the scaler filter by scaling ratio | alias-free video downscaling | [prepared](../upstream/drm-sun4i-fe-scaler/v1/); in Armbian ([#11466](https://github.com/armbian/build/pull/11466)) |
 | 0017 | drm/sun4i: frontend: skip input lines to stay within its throughput | video downscaled more than ~2x; refuses planes the frontend cannot fetch instead of corrupting the screen | same; in Armbian ([#11466](https://github.com/armbian/build/pull/11466)) |
 | 0018 | clk: sunxi-ng: a10: export pll-ddr-other and pin the MP clock parent | 2D engine (mixer processor) | later, with 0021 |
@@ -34,7 +34,7 @@ out-of-tree module (4 unload/load cycles), 0048 is build-tested only, the A20 is
 | 0021 | drm/sun4i: add a driver for the A10/A20 mixer processor (`sun4i-mp`, needs `CONFIG_DRM_SUN4I_MP=m`, set by the Armbian configs) | same; used by `../../userspace/xserver-g2d/` | later (new uAPI, RFC first) |
 | 0022 | ARM: dts: sun7i: add the mixer processor | same, A20 | same |
 | 0023 | media: cedrus: rework the driver into platform, proc, context and engine | **hardware video decoding** (with 0025-0030) and all encoders | contains Bootlin's work, see below |
-| 0024 | media: cedrus: add H.264 encoding for the V3s and the A10/A20 | H.264 hardware **encoding** (V4L2 M2M, e.g. FFmpeg `h264_v4l2m2m`) | same |
+| 0024 | media: cedrus: add H.264 encoding for the V3s and the A10/A20 | H.264 hardware **encoding** (V4L2 M2M, e.g. FFmpeg `h264_v4l2m2m`) | same; Armbian sunxi-7.3 merged a different encoder (H616, V3s, H3); the A10/A20 variant for it is [#12005](https://github.com/armbian/build/pull/12005) (open, fixed QP, without the rate control of 0024) |
 | 0025 | media: cedrus: A10/A20: refuse buffers outside the VE's 256 MB window | safety: the video engine only reaches the first 256 MB of DRAM; also refuses to bind without the MBUS DMA offset | later; in Armbian, rewritten for the stock cedrus driver ([#11936](https://github.com/armbian/build/pull/11936), [#11951](https://github.com/armbian/build/pull/11951)) |
 | 0026 | media: cedrus: decoder: honour cache hints on CAPTURE, optional `dec_cached_capture` | faster CPU read-back of decoded pictures (e.g. GStreamer de-tiling); off by default | later |
 | 0027 | media: cedrus: print the VE version once at first power-up | the install check in the board guides | later |
