@@ -6,8 +6,8 @@ desktop: working GPU, VGA and dual head, a 2D engine, zero-copy hardware video p
 hardware H.264 and JPEG encoding and decoding.
 
 This is an umbrella repository: the patches live here until they are merged into Armbian or the
-mainline kernel; 18 Armbian kernel PRs and 3 [armbian/external](https://github.com/armbian/external) PRs
-are merged so far (2026-12-21) (see [Upstream status](#upstream-status)).
+mainline kernel; 22 Armbian kernel PRs and 4 [armbian/external](https://github.com/armbian/external) PRs
+are merged so far (2026-12-24) (see [Upstream status](#upstream-status)).
 Everything was tested on a Cubietruck (A20, 2 GiB) and a Rikomagic MK802 (A10,
 1 GiB) running Armbian Trixie with kernel 6.18.56; parts were first tested on a Cubieboard2 (A20,
 1 GiB). Other A10/A20 boards are untested; the kernel patches are written for the A10/A20 in
@@ -16,10 +16,11 @@ general, the overlays and Bluetooth notes are board specific.
 > Status: hobby work, no warranty. Much of this is now in Armbian itself: a current Armbian image with
 > the edge kernel (`sunxi-7.3`) has the GPU fix for 2 GiB boards, the lima hang fixes, VGA and dual head,
 > the hardware cursor, async page flips, the frontend scaler fixes, the overlay plane for video players
-> (off by default), the VE clock and 256 MB window fixes, the RTC crystal and the Bluetooth UART setting,
-> and [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) is packaged in armbian/external. For the rest
-> (2D engine, H.264 and JPEG encoding on the A10/A20, per-MB motion vectors, the hwmon interface) you still
-> need a self-built kernel ([`armbian/README.md`](armbian/README.md)).
+> (off by default), the VE clock and 256 MB window fixes, H.264 encoding on the A10/A20 (fixed QP) with
+> per-MB motion vectors, 4:2:2 (M)JPEG decoding (UVC webcams) and cached video buffers on the A20, the RTC
+> crystal and the Bluetooth UART setting, and [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) is
+> packaged in armbian/external. For the rest (2D engine, JPEG encoding, H.264 rate control on the A10/A20,
+> the hwmon interface) you still need a self-built kernel ([`armbian/README.md`](armbian/README.md)).
 
 ## What works
 
@@ -97,6 +98,10 @@ build from it (the series here was made for 6.18.56).
 | [#11936](https://github.com/armbian/build/pull/11936) | 2026-12-18 | 0025 | VE 256 MB window, for the stock cedrus driver |
 | [#11951](https://github.com/armbian/build/pull/11951) | 2026-12-18 | 0025 | VE 256 MB window: also the internal VE buffers |
 | [#11972](https://github.com/armbian/build/pull/11972) | 2026-12-20 | 0015 | async page flips (sunxi-7.3 only) |
+| [#11996](https://github.com/armbian/build/pull/11996) | 2026-12-22 | 0025 | VE window check for the buffers of Armbian's H.264 encoder (sunxi-7.3 only) |
+| [#12005](https://github.com/armbian/build/pull/12005) | 2026-12-22 | 0024 | the A10/A20 variant of Armbian's H.264 encoder, fixed QP (sunxi-7.3 only) |
+| [#12066](https://github.com/armbian/build/pull/12066) | 2026-12-24 | - | Armbian's JPEG decoder: 4:2:2 and 4:4:4 JPEGs into the tiled 4:2:2 format `ST16` on the A10/A20; cached (non-coherent) buffers on the A20 (sunxi-7.3 only) |
+| [#12061](https://github.com/armbian/build/pull/12061) | 2026-12-24 | 0032 | per-MB information (motion vectors, MB modes) of the A10/A20 encoder; control IDs at `V4L2_CID_USER_BASE + 0x2000` (sunxi-7.3 only) |
 
 **armbian/external** (packages built by Armbian):
 
@@ -105,18 +110,20 @@ build from it (the series here was made for 6.18.56).
 | [#306](https://github.com/armbian/external/pull/306) | 2026-12-20 | Mesa for armhf (32-bit container on the arm64 runner) |
 | [#319](https://github.com/armbian/external/pull/319) | 2026-12-20 | build fix: keep the GNU coreutils for armhf under emulation |
 | [#320](https://github.com/armbian/external/pull/320) | 2026-12-20 | [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) as a package |
+| [#323](https://github.com/armbian/external/pull/323) | 2026-12-22 | Mesa: llvmpipe crashed on armhf ([#322](https://github.com/armbian/external/issues/322)) |
 
-**Open:** [#11996](https://github.com/armbian/build/pull/11996) (VE window check for the buffers of
-Armbian's H.264 encoder), [#12005](https://github.com/armbian/build/pull/12005) (the A10/A20 variant of
-Armbian's H.264 encoder, on top of #11996), [armbian/external#323](https://github.com/armbian/external/pull/323)
-(Mesa: llvmpipe crashed on armhf, [#322](https://github.com/armbian/external/issues/322)).
+**Open:** none at the moment.
 
-Next for Armbian: the Mesa Lima fixes ([`userspace/mesa/`](userspace/mesa/)) in Armbian's Mesa package;
-on top of Armbian's H.264 encoder: rate control and the per-MB export (0031, 0032) for the A10/A20 (#12005
-encodes with a fixed QP); the JPEG encoder (0036); the GPADC hwmon interface (0048, 0049); the 2D engine
-(0018-0022, 0038) after an RFC. Not needed any more: 0029 (fixed upstream in 6.18.66 and 7.3), 0035 on
-sunxi-7.3 (Armbian has its own JPEG decoder there), and 0023/0024 (Armbian merged a different cedrus
-encoder; the A10/A20 support goes on top of it instead).
+Next for Armbian: the JPEG encoder (0036), next to Armbian's JPEG decoder in sunxi-7.3; H.264 rate
+control for the A10/A20 (Armbian's encoder encodes with a fixed QP there); the Mesa Lima fixes
+([`userspace/mesa/`](userspace/mesa/)) in Armbian's Mesa package; the GPADC hwmon interface (0048, 0049).
+The 2D engine (0018-0022, 0038) stays here for now: the X server patch
+([`userspace/xserver-g2d/`](userspace/xserver-g2d/)) is to use more of the engine first. Not needed any
+more: 0029 (fixed upstream in 6.18.66 and 7.3), 0035 on sunxi-7.3 (Armbian has its own JPEG decoder
+there, now also for 4:2:2), 0023/0024 and 0032 on sunxi-7.3 (Armbian merged a different cedrus encoder;
+the A10/A20 support and the per-MB export went on top of it instead). The per-MB controls of 0032 (6.18)
+use the older range `V4L2_CID_USER_BASE + 0x1230`; Armbian's sunxi-7.3 uses `+ 0x2000` with the same
+data layout.
 
 **Mainline.** Nothing has been sent yet. Series are prepared for the lima fixes, the v4l2-jpeg parser
 fix, the sun4i frontend/backend work (second pipeline, cursor, async flips, scaler), VGA (as an RFC),
