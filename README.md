@@ -57,7 +57,7 @@ on Xorg for now ([`userspace/wayland/`](userspace/wayland/)).
 | [`boards/mk802/`](boards/mk802/) | MK802 (A10) notes |
 | [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) (own repository) | VDPAU driver `libvdpau_sun4i-drm` for zero-copy H.264 playback, with test scripts and Debian packages |
 | [`userspace/xserver-g2d/`](userspace/xserver-g2d/) | patch for Debian Trixie's X server: glamor copies on the 2D engine |
-| [`userspace/mesa/`](userspace/mesa/) | two Mesa Lima fixes: fixed-function lighting rendered lit objects black; a per-draw BO list scan |
+| [`userspace/mesa/`](userspace/mesa/) | two Mesa Lima fixes for Mesa 25.0.7: fixed-function lighting rendered lit objects black (not needed with Mesa 27); a per-draw BO list scan (for Mesa 27 in armbian/external#346) |
 | [sun4iximagesink](https://github.com/DRracer/sun4iximagesink) (own repository) | GStreamer video sink: zero-copy playback on an overlay plane under X, with Debian packages |
 | [`userspace/gstreamer/`](userspace/gstreamer/) | two small GStreamer format-mapping patches |
 | [`userspace/wayland/`](userspace/wayland/) | experimental Weston and waylandsink patches |
@@ -112,14 +112,13 @@ build from it (the series here was made for 6.18.56).
 | [#320](https://github.com/armbian/external/pull/320) | 2026-12-20 | [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) as a package |
 | [#323](https://github.com/armbian/external/pull/323) | 2026-12-22 | Mesa: llvmpipe crashed on armhf ([#322](https://github.com/armbian/external/issues/322)) |
 
-**Open:** none at the moment.
+**Open:** [armbian/external#346](https://github.com/armbian/external/pull/346): Mesa Lima, no scan of the BO list of the job for every BO (+25 % in a CAD viewer, up to +84 % with many small draws).
 
 Next for Armbian: the JPEG encoder (0036), next to Armbian's JPEG decoder in sunxi-7.3; H.264 rate
-control for the A10/A20 (Armbian's encoder encodes with a fixed QP there); the Mesa Lima fixes
-([`userspace/mesa/`](userspace/mesa/)) in Armbian's Mesa package; the GPADC hwmon interface (0048, 0049).
+control for the A10/A20 (Armbian's encoder encodes with a fixed QP there); the GPADC hwmon interface (0048, 0049).
 The 2D engine (0018-0022, 0038) stays here for now: the X server patch
 ([`userspace/xserver-g2d/`](userspace/xserver-g2d/)) is to use more of the engine first. Not needed any
-more: 0029 (fixed upstream in 6.18.66 and 7.3), 0035 on sunxi-7.3 (Armbian has its own JPEG decoder
+more: 0029 (fixed upstream in 6.18.66 and 7.3), the Mesa lighting fix (Mesa 27 renders it correctly by itself), 0035 on sunxi-7.3 (Armbian has its own JPEG decoder
 there, now also for 4:2:2), 0023/0024 and 0032 on sunxi-7.3 (Armbian merged a different cedrus encoder;
 the A10/A20 support and the per-MB export went on top of it instead). The per-MB controls of 0032 (6.18)
 use the older range `V4L2_CID_USER_BASE + 0x1230`; Armbian's sunxi-7.3 uses `+ 0x2000` with the same
