@@ -57,7 +57,7 @@ on Xorg for now ([`userspace/wayland/`](userspace/wayland/)).
 | [`boards/mk802/`](boards/mk802/) | MK802 (A10) notes |
 | [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) (own repository) | VDPAU driver `libvdpau_sun4i-drm` for zero-copy H.264 playback, with test scripts and Debian packages |
 | [`userspace/xserver-g2d/`](userspace/xserver-g2d/) | patch for Debian Trixie's X server: glamor copies on the 2D engine |
-| [`userspace/mesa/`](userspace/mesa/) | two Mesa Lima fixes for Mesa 25.0.7: fixed-function lighting rendered lit objects black (not needed with Mesa 27); a per-draw BO list scan (for Mesa 27 in armbian/external#346) |
+| [`userspace/mesa/`](userspace/mesa/) | two Mesa Lima fixes for Mesa 25.0.7: fixed-function lighting rendered lit objects black (not needed with Mesa 27); a per-draw BO list scan (for Mesa 27 merged in armbian/external#346) |
 | [sun4iximagesink](https://github.com/DRracer/sun4iximagesink) (own repository) | GStreamer video sink: zero-copy playback on an overlay plane under X, with Debian packages |
 | [`userspace/gstreamer/`](userspace/gstreamer/) | two small GStreamer format-mapping patches |
 | [`userspace/wayland/`](userspace/wayland/) | experimental Weston and waylandsink patches |
@@ -111,8 +111,9 @@ build from it (the series here was made for 6.18.56).
 | [#319](https://github.com/armbian/external/pull/319) | 2026-12-20 | build fix: keep the GNU coreutils for armhf under emulation |
 | [#320](https://github.com/armbian/external/pull/320) | 2026-12-20 | [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) as a package |
 | [#323](https://github.com/armbian/external/pull/323) | 2026-12-22 | Mesa: llvmpipe crashed on armhf ([#322](https://github.com/armbian/external/issues/322)) |
+| [#346](https://github.com/armbian/external/pull/346) | 2026-12-26 | Mesa Lima: no scan of the BO list of the job for every BO (+25 % in a CAD viewer, up to +84 % with many small draws) |
 
-**Open:** [armbian/external#346](https://github.com/armbian/external/pull/346): Mesa Lima, no scan of the BO list of the job for every BO (+25 % in a CAD viewer, up to +84 % with many small draws).
+**Open:** none at the moment.
 
 Next for Armbian: the JPEG encoder (0036), next to Armbian's JPEG decoder in sunxi-7.3; H.264 rate
 control for the A10/A20 (Armbian's encoder encodes with a fixed QP there); the GPADC hwmon interface (0048, 0049).

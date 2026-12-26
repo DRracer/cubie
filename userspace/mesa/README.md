@@ -5,8 +5,8 @@ with a CAD viewer using legacy desktop OpenGL. The patches here are against Debi
 
 **Status (December 2026): use Armbian's Mesa 27, not the packages here.**
 - **Lighting (0001): not needed with Mesa 27.** Mesa 27 renders it correctly without the patch (below).
-- **BO list scan (0002): still needed.** The faster version for Mesa 27 is in Armbian's Mesa package
-  pull request [armbian/external#346](https://github.com/armbian/external/pull/346).
+- **BO list scan (0002): still needed with Mesa 27.** A faster version is in Armbian's Mesa package since
+  [armbian/external#346](https://github.com/armbian/external/pull/346) (merged 2026-12-26).
 
 Armbian builds Mesa 27 for armhf in [armbian/external](https://github.com/armbian/external) since
 [#306](https://github.com/armbian/external/pull/306) (2026-12-20); its llvmpipe crash on armhf
@@ -61,7 +61,7 @@ in Mesa main.
 
 The patch here (for 25.0.7) keeps a hash table from BO handle to list position. Later measurements showed
 that the hash table is 9-13 % slower than the plain scan for jobs with a few hundred BOs. The version in
-[#346](https://github.com/armbian/external/pull/346) uses an array per pipe of the job, indexed by the GEM
+[#346](https://github.com/armbian/external/pull/346) (merged) uses an array per pipe of the job, indexed by the GEM
 handle, instead. On a Cubietruck, Armbian's Mesa 27 packages without (`+armbian2`) and with it (`+armbian4`):
 
 | Test | Without | With | |
