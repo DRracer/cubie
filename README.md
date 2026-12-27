@@ -115,7 +115,7 @@ build from it (the series here was made for 6.18.56).
 | [#323](https://github.com/armbian/external/pull/323) | 2026-12-22 | Mesa: llvmpipe crashed on armhf ([#322](https://github.com/armbian/external/issues/322)) |
 | [#346](https://github.com/armbian/external/pull/346) | 2026-12-26 | Mesa Lima: no scan of the BO list of the job for every BO (+25 % in a CAD viewer, up to +84 % with many small draws) |
 
-**Open:** [#12113](https://github.com/armbian/build/pull/12113) (0048, 0049): the GPADC hwmon interface, `cpu_thermal` for `sensors` and htop (6.18 and 7.3).
+**Open:** [#12113](https://github.com/armbian/build/pull/12113) (0048, 0049): the GPADC hwmon interface, `cpu_thermal` for `sensors` and htop (sunxi-7.3 only; sunxi-6.18 takes bug fixes only).
 
 Next for Armbian: H.264 rate control for the A10/A20 (Armbian's encoder encodes with a fixed QP there).
 The 2D engine (0018-0022, 0038) stays here for now: the X server patch
