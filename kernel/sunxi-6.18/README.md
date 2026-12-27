@@ -46,7 +46,7 @@ out-of-tree module (4 unload/load cycles), 0048 is build-tested only, the A20 is
 | 0033 | media: cedrus: separate the data direction from the stateful API | the JPEG decoder (0035) | later |
 | 0034 | media: v4l2-jpeg: fix the end of DHT parsing and bound jpeg_skip() | JPEG header parsing (0035, also other JPEG drivers) | [prepared](../upstream/v4l2-jpeg/v1/) as 3 patches; in Armbian ([#11851](https://github.com/armbian/build/pull/11851)) |
 | 0035 | media: cedrus: add a stateful JPEG decoder for the A10/A20 VE | hardware (M)JPEG decoding, node `cedrus-jpeg` (e.g. UVC webcams) | later; Armbian sunxi-7.3 has its own cedrus JPEG decoder ([#11864](https://github.com/armbian/build/pull/11864)); on the A10/A20 it decodes 4:2:2 and 4:4:4 into the same `ST16` format as 0035 ([#12066](https://github.com/armbian/build/pull/12066)) |
-| 0036 | media: cedrus: add a JPEG encoder for the A10/A20 VE | hardware JPEG encoding, node `cedrus-jpeg-enc` | later |
+| 0036 | media: cedrus: add a JPEG encoder for the A10/A20 VE | hardware JPEG encoding, node `cedrus-jpeg-enc` | later; in Armbian sunxi-7.3 ported onto Armbian's encoder ([#12110](https://github.com/armbian/build/pull/12110)), same node name and output |
 | 0037 | ARM: dts: sun4i: mk802: add the AXP209 PMIC, WiFi power on PH3, drop the codec | MK802: CPU voltage scaling, WiFi of the RTL8188EUS revision | local only (board revision) |
 | 0038 | ARM: dts: sun4i: add the mixer processor | 2D engine on the A10 | later, with 0021 |
 | 0039 | iio: adc: sun4i-gpadc: wait for a mode change only when the mode changes | every SoC temperature read busy-waited 100 ms (10 % CPU on the A10) | later; in Armbian replaced by megous' equivalent fix ([#11409](https://github.com/armbian/build/pull/11409)) |

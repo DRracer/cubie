@@ -17,10 +17,11 @@ general, the overlays and Bluetooth notes are board specific.
 > the edge kernel (`sunxi-7.3`) has the GPU fix for 2 GiB boards, the lima hang fixes, VGA and dual head,
 > the hardware cursor, async page flips, the frontend scaler fixes, the overlay plane for video players
 > (off by default), the VE clock and 256 MB window fixes, H.264 encoding on the A10/A20 (fixed QP) with
-> per-MB motion vectors, 4:2:2 (M)JPEG decoding (UVC webcams) and cached video buffers on the A20, the RTC
-> crystal and the Bluetooth UART setting, and [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) is
-> packaged in armbian/external. For the rest (2D engine, JPEG encoding, H.264 rate control on the A10/A20,
-> the hwmon interface) you still need a self-built kernel ([`armbian/README.md`](armbian/README.md)).
+> per-MB motion vectors, 4:2:2 (M)JPEG decoding (UVC webcams), JPEG encoding on the A10/A20 and cached
+> video buffers on the A20, the RTC crystal and the Bluetooth UART setting, and
+> [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) is packaged in armbian/external. For the rest (2D
+> engine, H.264 rate control on the A10/A20, the hwmon interface) you still need a self-built kernel
+> ([`armbian/README.md`](armbian/README.md)).
 
 ## What works
 
@@ -102,6 +103,7 @@ build from it (the series here was made for 6.18.56).
 | [#12005](https://github.com/armbian/build/pull/12005) | 2026-12-22 | 0024 | the A10/A20 variant of Armbian's H.264 encoder, fixed QP (sunxi-7.3 only) |
 | [#12066](https://github.com/armbian/build/pull/12066) | 2026-12-24 | - | Armbian's JPEG decoder: 4:2:2 and 4:4:4 JPEGs into the tiled 4:2:2 format `ST16` on the A10/A20; cached (non-coherent) buffers on the A20 (sunxi-7.3 only) |
 | [#12061](https://github.com/armbian/build/pull/12061) | 2026-12-24 | 0032 | per-MB information (motion vectors, MB modes) of the A10/A20 encoder; control IDs at `V4L2_CID_USER_BASE + 0x2000` (sunxi-7.3 only) |
+| [#12110](https://github.com/armbian/build/pull/12110) | 2026-12-26 | 0036 | JPEG encoder for the A10/A20, node `cedrus-jpeg-enc`, ported onto Armbian's encoder (sunxi-7.3 only) |
 
 **armbian/external** (packages built by Armbian):
 
@@ -113,14 +115,13 @@ build from it (the series here was made for 6.18.56).
 | [#323](https://github.com/armbian/external/pull/323) | 2026-12-22 | Mesa: llvmpipe crashed on armhf ([#322](https://github.com/armbian/external/issues/322)) |
 | [#346](https://github.com/armbian/external/pull/346) | 2026-12-26 | Mesa Lima: no scan of the BO list of the job for every BO (+25 % in a CAD viewer, up to +84 % with many small draws) |
 
-**Open:** none at the moment.
+**Open:** [#12113](https://github.com/armbian/build/pull/12113) (0048, 0049): the GPADC hwmon interface, `cpu_thermal` for `sensors` and htop (6.18 and 7.3).
 
-Next for Armbian: the JPEG encoder (0036), next to Armbian's JPEG decoder in sunxi-7.3; H.264 rate
-control for the A10/A20 (Armbian's encoder encodes with a fixed QP there); the GPADC hwmon interface (0048, 0049).
+Next for Armbian: H.264 rate control for the A10/A20 (Armbian's encoder encodes with a fixed QP there).
 The 2D engine (0018-0022, 0038) stays here for now: the X server patch
 ([`userspace/xserver-g2d/`](userspace/xserver-g2d/)) is to use more of the engine first. Not needed any
 more: 0029 (fixed upstream in 6.18.66 and 7.3), the Mesa lighting fix (Mesa 27 renders it correctly by itself), 0035 on sunxi-7.3 (Armbian has its own JPEG decoder
-there, now also for 4:2:2), 0023/0024 and 0032 on sunxi-7.3 (Armbian merged a different cedrus encoder;
+there, now also for 4:2:2), 0023/0024, 0032 and 0036 on sunxi-7.3 (Armbian merged a different cedrus encoder;
 the A10/A20 support and the per-MB export went on top of it instead). The per-MB controls of 0032 (6.18)
 use the older range `V4L2_CID_USER_BASE + 0x1230`; Armbian's sunxi-7.3 uses `+ 0x2000` with the same
 data layout.
