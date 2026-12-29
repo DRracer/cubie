@@ -6,8 +6,8 @@ desktop: working GPU, VGA and dual head, a 2D engine, zero-copy hardware video p
 hardware H.264 and JPEG encoding and decoding.
 
 This is an umbrella repository: the patches live here until they are merged into Armbian or the
-mainline kernel; 24 Armbian kernel PRs and 5 [armbian/external](https://github.com/armbian/external) PRs
-are merged so far (2026-12-27) (see [Upstream status](#upstream-status)).
+mainline kernel; 25 Armbian kernel PRs and 5 [armbian/external](https://github.com/armbian/external) PRs
+are merged so far (2026-12-29) (see [Upstream status](#upstream-status)).
 Everything was tested on a Cubietruck (A20, 2 GiB) and a Rikomagic MK802 (A10,
 1 GiB) running Armbian Trixie with kernel 6.18.56; parts were first tested on a Cubieboard2 (A20,
 1 GiB). Other A10/A20 boards are untested; the kernel patches are written for the A10/A20 in
@@ -19,8 +19,8 @@ general, the overlays and Bluetooth notes are board specific.
 > (off by default), the VE clock and 256 MB window fixes, H.264 encoding on the A10/A20 (fixed QP) with
 > per-MB motion vectors, 4:2:2 (M)JPEG decoding (UVC webcams), JPEG encoding on the A10/A20, cached
 > video buffers on the A20, the SoC temperature in `sensors`/htop, the RTC crystal and the Bluetooth UART
-> setting, and [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) is packaged in armbian/external. H.264
-> rate control on the A10/A20 and the DE1 blend-mode fix are in review. For the rest (2D engine, MK802
+> setting, and [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) is packaged in armbian/external. The
+> DE1 blend-mode fix is merged too, H.264 rate control on the A10/A20 is in review. For the rest (2D engine, MK802
 > board support) you still need a self-built kernel
 > ([`armbian/README.md`](armbian/README.md)).
 
@@ -106,6 +106,7 @@ build from it (the series here was made for 6.18.56).
 | [#12061](https://github.com/armbian/build/pull/12061) | 2026-12-24 | 0032 | per-MB information (motion vectors, MB modes) of the A10/A20 encoder; control IDs at `V4L2_CID_USER_BASE + 0x2000` (sunxi-7.3 only) |
 | [#12110](https://github.com/armbian/build/pull/12110) | 2026-12-26 | 0036 | JPEG encoder for the A10/A20, node `cedrus-jpeg-enc`, ported onto Armbian's encoder (sunxi-7.3 only) |
 | [#12113](https://github.com/armbian/build/pull/12113) | 2026-12-27 | 0048, 0049 | GPADC hwmon interface: SoC temperature `cpu_thermal` for `sensors` and htop (sunxi-7.3 only) |
+| [#12169](https://github.com/armbian/build/pull/12169) | 2026-12-29 | - | DE1 planes declare their pixel blend mode: no "blend mode not setup" warnings at boot since 7.3 (sunxi-7.3 only) |
 
 **Open** (sunxi-7.3 only):
 
@@ -113,7 +114,6 @@ build from it (the series here was made for 6.18.56).
 |---|---|---|---|
 | [#12149](https://github.com/armbian/build/pull/12149) | 2026-12-28 | - | H.264 frame-level rate control for the A10/A20 encoder (JM 19.1 frame layer; replaces the rate control of 0024) |
 | [#12167](https://github.com/armbian/build/pull/12167) | 2026-12-28 | - | on top of #12149: carry and buffer bounds, initial QP and first-P handling from the A20 vendor encoder library (no burst after a long quiet scene) |
-| [#12169](https://github.com/armbian/build/pull/12169) | 2026-12-28 | - | DE1 planes declare their pixel blend mode (no "blend mode not setup" warnings at boot since 7.3) |
 
 **armbian/external** (packages built by Armbian):
 
