@@ -1,28 +1,29 @@
 # cubie: mainline Linux desktop and video for Allwinner A10/A20 boards
 
 Kernel patches, device-tree overlays, a patched X server, a VDPAU video driver and build notes
-that turn a current Armbian image (Linux 6.18) on an A20 Cubietruck or an A10 MK802 into a usable
+that turned an Armbian image (Linux 6.18) on an A20 Cubietruck or an A10 MK802 into a usable
 desktop: working GPU, VGA and dual head, a 2D engine, zero-copy hardware video playback, and
 hardware H.264 and JPEG encoding and decoding.
 
 This is an umbrella repository: the patches live here until they are merged into Armbian or the
-mainline kernel; 25 Armbian kernel PRs and 5 [armbian/external](https://github.com/armbian/external) PRs
-are merged so far (2026-12-29) (see [Upstream status](#upstream-status)).
+mainline kernel; 28 Armbian kernel PRs and 6 [armbian/external](https://github.com/armbian/external) PRs
+are merged so far (2027-01-01), which is every set meant for Armbian (see [Upstream status](#upstream-status)).
 Everything was tested on a Cubietruck (A20, 2 GiB) and a Rikomagic MK802 (A10,
 1 GiB) running Armbian Trixie with kernel 6.18.56; parts were first tested on a Cubieboard2 (A20,
 1 GiB). Other A10/A20 boards are untested; the kernel patches are written for the A10/A20 in
 general, the overlays and Bluetooth notes are board specific.
 
-> Status: hobby work, no warranty. Much of this is now in Armbian itself: a current Armbian image with
-> the edge kernel (`sunxi-7.3`) has the GPU fix for 2 GiB boards, the lima hang fixes, VGA and dual head,
-> the hardware cursor, async page flips, the frontend scaler fixes, the overlay plane for video players
-> (off by default), the VE clock and 256 MB window fixes, H.264 encoding on the A10/A20 (fixed QP) with
-> per-MB motion vectors, 4:2:2 (M)JPEG decoding (UVC webcams), JPEG encoding on the A10/A20, cached
-> video buffers on the A20, the SoC temperature in `sensors`/htop, the RTC crystal and the Bluetooth UART
-> setting, and [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) is packaged in armbian/external. The
-> DE1 blend-mode fix is merged too, H.264 rate control on the A10/A20 is in review. For the rest (2D engine, MK802
-> board support) you still need a self-built kernel
-> ([`armbian/README.md`](armbian/README.md)).
+> Status: hobby work, no warranty. **All of it is now in Armbian** except the MK802 board support and an
+> optional code-generation tweak: a current Armbian beta image with the edge kernel (`sunxi-7.4`) gives an
+> A10/A20 board the GPU fix for 2 GiB boards, the lima hang fixes, VGA and dual head, the hardware cursor,
+> async page flips, the frontend scaler fixes, the overlay plane for video players (off by default), the VE
+> clock and 256 MB window fixes, H.264 encoding on the A10/A20 with rate control and per-MB motion vectors,
+> 4:2:2 (M)JPEG decoding (UVC webcams), JPEG encoding on the A10/A20, cached video buffers on the A20, the SoC
+> temperature in `sensors`/htop, the RTC crystal, the Bluetooth UART setting, the DE1 blend-mode fix and the
+> A20 2D engine driver. armbian/external packages [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i),
+> Mesa with the Lima fixes and an X server whose glamor copies run on the 2D engine. The `sunxi-7.3`
+> (current) kernel has all of this except the 2D engine. Only for the MK802 you still need a self-built
+> kernel ([`armbian/README.md`](armbian/README.md)).
 
 ## What works
 
@@ -76,7 +77,8 @@ on Xorg for now ([`userspace/wayland/`](userspace/wayland/)).
 
 ## Upstream status
 
-**Armbian.** These patches are merged into Armbian's `sunxi-6.18` and `sunxi-7.3` kernels. A kernel
+**Armbian.** These patches are merged into Armbian's `sunxi-6.18`, `sunxi-7.3` and `sunxi-7.4` kernels
+("sunxi-7.3 only" below means not in 6.18; the bump to 7.4 carried all of them into `sunxi-7.4`). A kernel
 built from current Armbian main already contains them: leave them out of the userpatches when you
 build from it (the series here was made for 6.18.56).
 
@@ -107,13 +109,9 @@ build from it (the series here was made for 6.18.56).
 | [#12110](https://github.com/armbian/build/pull/12110) | 2026-12-26 | 0036 | JPEG encoder for the A10/A20, node `cedrus-jpeg-enc`, ported onto Armbian's encoder (sunxi-7.3 only) |
 | [#12113](https://github.com/armbian/build/pull/12113) | 2026-12-27 | 0048, 0049 | GPADC hwmon interface: SoC temperature `cpu_thermal` for `sensors` and htop (sunxi-7.3 only) |
 | [#12169](https://github.com/armbian/build/pull/12169) | 2026-12-29 | - | DE1 planes declare their pixel blend mode: no "blend mode not setup" warnings at boot since 7.3 (sunxi-7.3 only) |
-
-**Open** (sunxi-7.3 only):
-
-| Armbian PR | Opened | Patches | What |
-|---|---|---|---|
-| [#12149](https://github.com/armbian/build/pull/12149) | 2026-12-28 | - | H.264 frame-level rate control for the A10/A20 encoder (JM 19.1 frame layer; replaces the rate control of 0024) |
-| [#12167](https://github.com/armbian/build/pull/12167) | 2026-12-28 | - | on top of #12149: carry and buffer bounds, initial QP and first-P handling from the A20 vendor encoder library (no burst after a long quiet scene) |
+| [#12149](https://github.com/armbian/build/pull/12149) | 2026-12-30 | - | H.264 frame-level rate control for the A10/A20 encoder (JM 19.1 frame layer; replaces the rate control of 0024) (sunxi-7.3 and 7.4) |
+| [#12167](https://github.com/armbian/build/pull/12167) | 2026-12-31 | - | on top of #12149: carry and buffer bounds, initial QP and first-P handling from the A20 vendor encoder library (no burst after a long quiet scene) (sunxi-7.3 and 7.4) |
+| [#12223](https://github.com/armbian/build/pull/12223) | 2027-01-01 | 0018-0022 | A20 2D engine driver `sun4i-mp` (render node, BLIT ioctl, implicit sync, reset and recovery, runtime PM) and its MBUS entry (sunxi-7.4 only) |
 
 **armbian/external** (packages built by Armbian):
 
@@ -124,12 +122,12 @@ build from it (the series here was made for 6.18.56).
 | [#320](https://github.com/armbian/external/pull/320) | 2026-12-20 | [vdpau-sun4i](https://github.com/DRracer/vdpau-sun4i) as a package |
 | [#323](https://github.com/armbian/external/pull/323) | 2026-12-22 | Mesa: llvmpipe crashed on armhf ([#322](https://github.com/armbian/external/issues/322)) |
 | [#346](https://github.com/armbian/external/pull/346) | 2026-12-26 | Mesa Lima: no scan of the BO list of the job for every BO (+25 % in a CAD viewer, up to +84 % with many small draws) |
+| [#370](https://github.com/armbian/external/pull/370) | 2026-12-31 | `xorg-server` with glamor copies on the A20 2D engine and core-font text drawn on the CPU ([`userspace/xserver-g2d/`](userspace/xserver-g2d/)) |
 
 **Open:** none at the moment.
 
-Next for Armbian: the 2D engine (0018-0022, 0038), the last remaining set. It stays here for now: the X
-server patch ([`userspace/xserver-g2d/`](userspace/xserver-g2d/)) is to use more of the engine first.
-Staying local: 0037 (the MK802 is not a supported Armbian board), 0003 (optional code generation tuning). Not needed any
+Every set meant for Armbian is merged; what follows is polishing and fixes. Still to come: 0038 (the
+2D engine on the A10, a device-tree node), after a test of the merged driver on an A10 board. Staying local: 0037 (the MK802 is not a supported Armbian board), 0003 (optional code generation tuning). Not needed any
 more: 0029 (fixed upstream in 6.18.66 and 7.3), the Mesa lighting fix (Mesa 27 renders it correctly by itself), 0035 on sunxi-7.3 (Armbian has its own JPEG decoder
 there, now also for 4:2:2), 0023/0024, 0032 and 0036 on sunxi-7.3 (Armbian merged a different cedrus encoder;
 the A10/A20 support and the per-MB export went on top of it instead). The per-MB controls of 0032 (6.18)

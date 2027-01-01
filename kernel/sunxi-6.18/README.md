@@ -28,10 +28,10 @@ out-of-tree module (4 unload/load cycles), 0048 is build-tested only, the A20 is
 | 0015 | drm/sun4i: backend: support async page flips (needs 0014) | fast fullscreen GL without vsync | [prepared](../upstream/drm-sun4i-async-flip/v1/); in Armbian sunxi-7.3 only ([#11972](https://github.com/armbian/build/pull/11972)) |
 | 0016 | drm/sun4i: frontend: select the scaler filter by scaling ratio | alias-free video downscaling | [prepared](../upstream/drm-sun4i-fe-scaler/v1/); in Armbian ([#11466](https://github.com/armbian/build/pull/11466)) |
 | 0017 | drm/sun4i: frontend: skip input lines to stay within its throughput | video downscaled more than ~2x; refuses planes the frontend cannot fetch instead of corrupting the screen | same; in Armbian ([#11466](https://github.com/armbian/build/pull/11466)) |
-| 0018 | clk: sunxi-ng: a10: export pll-ddr-other and pin the MP clock parent | 2D engine (mixer processor) | later, with 0021 |
+| 0018 | clk: sunxi-ng: a10: export pll-ddr-other and pin the MP clock parent | 2D engine (mixer processor) | later, with 0021; in Armbian sunxi-7.4 ([#12223](https://github.com/armbian/build/pull/12223)) |
 | 0019 | dt-bindings: gpu: add the Allwinner A10/A20 mixer processor | same | same |
 | 0020 | soc: sunxi: mbus: add the A10/A20 mixer processor | same (without it the engine writes 1 GiB off target on 2 GiB boards; the driver refuses to probe) | same |
-| 0021 | drm/sun4i: add a driver for the A10/A20 mixer processor (`sun4i-mp`, needs `CONFIG_DRM_SUN4I_MP=m`, set by the Armbian configs) | same; used by `../../userspace/xserver-g2d/` | later (new uAPI, RFC first) |
+| 0021 | drm/sun4i: add a driver for the A10/A20 mixer processor (`sun4i-mp`, needs `CONFIG_DRM_SUN4I_MP=m`, set by the Armbian configs) | same; used by `../../userspace/xserver-g2d/` | later (new uAPI, RFC first); in Armbian sunxi-7.4 ([#12223](https://github.com/armbian/build/pull/12223)) |
 | 0022 | ARM: dts: sun7i: add the mixer processor | same, A20 | same |
 | 0023 | media: cedrus: rework the driver into platform, proc, context and engine | **hardware video decoding** (with 0025-0030) and all encoders | contains Bootlin's work, see below |
 | 0024 | media: cedrus: add H.264 encoding for the V3s and the A10/A20 | H.264 hardware **encoding** (V4L2 M2M, e.g. FFmpeg `h264_v4l2m2m`) | same; Armbian sunxi-7.3 merged a different encoder (H616, V3s, H3); the A10/A20 variant for it is in Armbian sunxi-7.3 ([#12005](https://github.com/armbian/build/pull/12005), fixed QP, without the rate control of 0024) |

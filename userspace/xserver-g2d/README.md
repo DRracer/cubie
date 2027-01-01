@@ -1,5 +1,10 @@
 # X server: glamor copies on the A20 2D engine (G2D)
 
+> In Armbian: the X server package from armbian/external
+> ([#370](https://github.com/armbian/external/pull/370)) carries a newer version of this patch (it also draws core-font text on the CPU), and the `sun4i-mp` driver is
+> in the `sunxi-7.4` (edge) kernel ([armbian/build#12223](https://github.com/armbian/build/pull/12223)).
+> The patch here is the older version, for a self-built X server.
+
 `99_glamor-g2d-sun4i-mp.diff` is a patch for Debian Trixie's X server (source package
 `xorg-server`, version `2:21.1.16-1.3+deb13u4`). With it, glamor hands copies between
 physically contiguous buffers to the A20's 2D engine (the "mixer processor", G2D in the vendor
