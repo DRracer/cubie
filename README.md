@@ -6,7 +6,7 @@ desktop: working GPU, VGA and dual head, a 2D engine, zero-copy hardware video p
 hardware H.264 and JPEG encoding and decoding.
 
 This is an umbrella repository: the patches live here until they are merged into Armbian or the
-mainline kernel; 28 Armbian kernel PRs and 6 [armbian/external](https://github.com/armbian/external) PRs
+mainline kernel; 28 Armbian kernel PRs and 7 [armbian/external](https://github.com/armbian/external) PRs
 are merged so far (2027-01-01), which is every set meant for Armbian (see [Upstream status](#upstream-status)).
 Everything was tested on a Cubietruck (A20, 2 GiB) and a Rikomagic MK802 (A10,
 1 GiB) running Armbian Trixie with kernel 6.18.56; parts were first tested on a Cubieboard2 (A20,
@@ -123,6 +123,7 @@ build from it (the series here was made for 6.18.56).
 | [#323](https://github.com/armbian/external/pull/323) | 2026-12-22 | Mesa: llvmpipe crashed on armhf ([#322](https://github.com/armbian/external/issues/322)) |
 | [#346](https://github.com/armbian/external/pull/346) | 2026-12-26 | Mesa Lima: no scan of the BO list of the job for every BO (+25 % in a CAD viewer, up to +84 % with many small draws) |
 | [#370](https://github.com/armbian/external/pull/370) | 2026-12-31 | `xorg-server` with glamor copies on the A20 2D engine and core-font text drawn on the CPU ([`userspace/xserver-g2d/`](userspace/xserver-g2d/)) |
+| [#380](https://github.com/armbian/external/pull/380) | 2027-01-01 | `xorg-server`: a slow `EBUSY` from `sun4i-mp` (the fence wait ran out) counts as a stall, so 3 in a row turn the 2D engine hook off |
 
 **Open:** none at the moment.
 

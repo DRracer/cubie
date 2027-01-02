@@ -1,7 +1,7 @@
 # X server: glamor copies on the A20 2D engine (G2D)
 
 > In Armbian: the X server package from armbian/external
-> ([#370](https://github.com/armbian/external/pull/370)) carries a newer version of this patch (it also draws core-font text on the CPU), and the `sun4i-mp` driver is
+> ([#370](https://github.com/armbian/external/pull/370), [#380](https://github.com/armbian/external/pull/380)) carries a newer version of this patch (it also draws core-font text on the CPU), and the `sun4i-mp` driver is
 > in the `sunxi-7.4` (edge) kernel ([armbian/build#12223](https://github.com/armbian/build/pull/12223)).
 > The patch here is the older version, for a self-built X server.
 
